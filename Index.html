@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KrishiSathi — Local Farmer Helper</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --brand: #2c7a7b; /* teal */
+      --brand-2: #f6ad55; /* orange */
+    }
+    body {background: #f8fafc;}
+    .navbar {background: var(--brand);}    
+    .navbar-brand, .nav-link, .navbar-text {color: #fff !important;}
+    .card {border: 0; box-shadow: 0 10px 20px rgba(0,0,0,0.06);}    
+    .badge-pill {border-radius: 1rem;}
+    .section-title {border-left: 6px solid var(--brand-2); padding-left: .75rem;}
+    .req {color: #dc2626;}
+    .floating {position: fixed; right: 16px; bottom: 16px;}
+    .btn-brand {background: var(--brand); color: #fff;}
+    .btn-brand:hover {background: #1f5f60; color: #fff;}
+    .pill {display:inline-block; padding:.25rem .6rem; background:#e2e8f0; border-radius:999px; font-size:.8rem;}
+    .lang-pill {cursor:pointer;}
+    .small-note{font-size:.85rem; color:#334155}
+    .table thead{background:#e6fffa}
+    .stat{font-weight:600}
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#">🚜 KrishiSathi</a>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <span class="pill lang-pill" id="langEn">EN</span>
+        <span class="pill lang-pill" id="langHi">हिन्दी</span>
+      </div>
+    </div>
+  </nav>
+
+  <header class="container mt-4">
+    <div class="row g-3 align-items-center">
+      <div class="col-lg-8">
+        <h1 class="section-title" data-i18n="tagline">Your local agriculture helper</h1>
+        <p class="lead mb-0" data-i18n="subtitle">Plan crops, track irrigation, record market rates, and learn quick tips—works offline with your browser.</p>
+      </div>
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between"><span data-i18n="profile">Farmer Profile</span><span class="small text-muted" id="profileStatus">•</span></div>
+            <form id="profileForm" class="mt-2">
+              <div class="row g-2">
+                <div class="col-6">
+                  <label class="form-label" data-i18n="name">Name</label>
+                  <input class="form-control" id="fName" placeholder="e.g. Ankit" required>
+                </div>
+                <div class="col-6">
+                  <label class="form-label" data-i18n="village">Village</label>
+                  <input class="form-control" id="fVillage" placeholder="e.g. Rampur">
+                </div>
+                <div class="col-6">
+                  <label class="form-label" data-i18n="soil">Soil</label>
+                  <select class="form-select" id="fSoil">
+                    <option value="loam">Loam</option>
+                    <option value="black">Black</option>
+                    <option value="alluvial">Alluvial</option>
+                    <option value="sandy">Sandy</option>
+                    <option value="clay">Clay</option>
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label class="form-label" data-i18n="acreage">Acreage (ac)</label>
+                  <input type="number" step="0.01" class="form-control" id="fAcre" placeholder="2.5">
+                </div>
+              </div>
+              <button class="btn btn-sm btn-brand mt-3" type="submit" data-i18n="saveProfile">Save Profile</button>
+              <div class="small-note mt-2" data-i18n="storageNote">Saved securely to your browser (localStorage).</div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN TABS -->
+  <div class="container mt-4">
+    <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#planner" type="button" role="tab" data-i18n="tabPlanner">Crop Planner</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#irrigation" type="button" role="tab" data-i18n="tabIrrigation">Irrigation</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#market" type="button" role="tab" data-i18n="tabMarket">Market Rates</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pests" type="button" role="tab" data-i18n="tabPests">Pests & Tips</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#schemes" type="button" role="tab" data-i18n="tabSchemes">Schemes</button>
+      </li>
+    </ul>
+
+    <div class="tab-content pt-3">
+      <!-- Crop Planner -->
+      <div class="tab-pane fade show active" id="planner" role="tabpanel">
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title" data-i18n="planNew">Plan a New Crop</h5>
+                <form id="planForm">
+                  <div class="mb-2">
+                    <label class="form-label" data-i18n="crop">Crop</label>
+                    <select class="form-select" id="cropName" required></select>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label" data-i18n="sowingDate">Sowing Date</label>
+                    <input type="date" class="form-control" id="sowDate" required>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label" data-i18n="season">Season</label>
+                    <select class="form-select" id="season">
+                      <option value="kharif">Kharif</option>
+                      <option value="rabi">Rabi</option>
+                      <option value="zaid">Zaid</option>
+                    </select>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label" data-i18n="notes">Notes</label>
+                    <textarea class="form-control" id="planNotes" rows="2" placeholder="Seed variety, fertilizer plan…"></textarea>
+                  </div>
+                  <button class="btn btn-brand w-100" type="submit" data-i18n="addPlan">Add Plan</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                  <h5 class="card-title mb-0" data-i18n="yourPlans">Your Plans</h5>
+                  <button class="btn btn-sm btn-outline-secondary" id="exportPlansBtn" data-i18n="exportCSV">Export CSV</button>
+                </div>
+                <div class="table-responsive mt-3">
+                  <table class="table table-sm" id="plansTable">
+                    <thead>
+                      <tr>
+                        <th data-i18n="thCrop">Crop</th>
+                        <th data-i18n="thSow">Sowing</th>
+                        <th data-i18n="thHarvest">Harvest</th>
+                        <th data-i18n="thWater">Water (per ac)</th>
+                        <th data-i18n="thActions">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <div class="small-note" data-i18n="plannerHint">Harvest date & water needs are estimated from crop guide below.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title" data-i18n="cropGuide">Crop Guide (Indicative)</h5>
+                <div class="table-responsive">
+                  <table class="table table-bordered table-sm" id="guideTable">
+                    <thead>
+                      <tr>
+                        <th data-i18n="thCrop">Crop</th>
+                        <th data-i18n="thSeason">Best Season</th>
+                        <th data-i18n="thSoil">Soil</th>
+                        <th data-i18n="thDuration">Duration (days)</th>
+                        <th data-i18n="thWater">Water/irrigation</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <div class="small-note" data-i18n="guideDisclaimer">Values are generic; verify with local agronomy advice.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Irrigation -->
+      <div class="tab-pane fade" id="irrigation" role="tabpanel">
+        <div class="row g-3">
+          <div class="col-lg-5">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title" data-i18n="irrigationCalc">Irrigation Calculator</h5>
+                <form id="irrForm">
+                  <div class="mb-2">
+                    <label class="form-label" data-i18n="selectPlan">Select Plan</label>
+                    <select class="form-select" id="planSelect"></select>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label" data-i18n="stage">Growth Stage</label>
+                    <select class="form-select" id="stage">
+                      <option value="early">Early</option>
+                      <option value="mid">Mid</option>
+                      <option value="late">Late</option>
+                    </select>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label" data-i18n="rainfall">Rainfall (mm last 7 days)</label>
+                    <input type="number" class="form-control" id="rain" placeholder="e.g. 25">
+                  </div>
+                  <button class="btn btn-brand w-100" type="submit" data-i18n="calcWater">Calculate</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title" data-i18n="weeklyPlan">Weekly Water Plan</h5>
+                <div id="waterResult" class="small-note">—</div>
+                <div class="table-responsive mt-3">
+                  <table class="table table-sm" id="waterTable">
+                    <thead>
+                      <tr>
+                        <th data-i18n="thDate">Date</th>
+                        <th data-i18n="thLiters">Liters (per ac)</th>
+                        <th data-i18n="thNotes">Notes</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Market Rates -->
+      <div class="tab-pane fade" id="market" role="tabpanel">
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title" data-i18n="addRate">Add Market Rate</h5>
+                <form id="rateForm">
+                  <div class="mb-2">
+                    <label class="form-label" data-i18n="commodity">Commodity</label>
+                    <input class="form-control" id="commodity" placeholder="e.g. Wheat" required>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label" data-i18n="price">Price (₹/quintal)</label>
+                    <input type="number" class="form-control" id="price" required>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label" data-i18n="mandi">Mandi</label>
+                    <input class="form-control" id="mandi" placeholder="e.g. Kanpur">
+                  </div>
+                  <button class="btn btn-brand w-100" type="submit" data-i18n="saveRate">Save</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                  <h5 class="card-title mb-0" data-i18n="rateHistory">Rate History</h5>
+                  <div class="input-group" style="max-width: 320px;">
+                    <span class="input-group-text" data-i18n="search">Search</span>
+                    <input id="searchRate" class="form-control" placeholder="wheat / mandi / ...">
+                  </div>
+                </div>
+                <div class="table-responsive mt-3">
+                  <table class="table table-sm" id="rateTable">
+                    <thead>
+                      <tr>
+                        <th data-i18n="thDate">Date</th>
+                        <th data-i18n="commodity">Commodity</th>
+                        <th data-i18n="price">Price</th>
+                        <th data-i18n="mandi">Mandi</th>
+                        <th data-i18n="thActions">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pests & Tips -->
+      <div class="tab-pane fade" id="pests" role="tabpanel">
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title" data-i18n="commonPests">Common Pests (Quick ID)</h5>
+                <div id="pestList" class="row g-3"></div>
+                <div class="small-note mt-2" data-i18n="pestNote">Use as guidance only. Confirm with local extension officer.</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title" data-i18n="quickTips">Quick Tips</h5>
+                <ul id="tips" class="list-group list-group-flush"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schemes -->
+      <div class="tab-pane fade" id="schemes" role="tabpanel">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title" data-i18n="govSchemes">Government & Local Schemes (Summary)</h5>
+            <div id="schemeList" class="row g-3"></div>
+            <div class="small-note mt-2" data-i18n="schemeDisclaimer">These are brief summaries to help you discover programs. Check official portals for eligibility and latest updates.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Floating backup button -->
+  <button class="btn btn-brand floating" id="backupBtn" title="Backup JSON">💾</button>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // === Internationalization (EN/HI) ===
+    const STRINGS = {
+      en: {
+        tagline: 'Your local agriculture helper',
+        subtitle: 'Plan crops, track irrigation, record market rates, and learn quick tips—works offline with your browser.',
+        profile: 'Farmer Profile', name: 'Name', village: 'Village', soil: 'Soil', acreage: 'Acreage (ac)', saveProfile: 'Save Profile', storageNote:'Saved securely to your browser (localStorage).',
+        tabPlanner: 'Crop Planner', tabIrrigation: 'Irrigation', tabMarket: 'Market Rates', tabPests: 'Pests & Tips', tabSchemes: 'Schemes',
+        planNew: 'Plan a New Crop', crop: 'Crop', sowingDate: 'Sowing Date', season: 'Season', notes: 'Notes', addPlan: 'Add Plan', yourPlans: 'Your Plans', exportCSV: 'Export CSV', plannerHint: 'Harvest date & water needs are estimated from crop guide below.',
+        cropGuide: 'Crop Guide (Indicative)', guideDisclaimer: 'Values are generic; verify with local agronomy advice.',
+        irrigationCalc: 'Irrigation Calculator', selectPlan: 'Select Plan', stage: 'Growth Stage', rainfall: 'Rainfall (mm last 7 days)', calcWater: 'Calculate', weeklyPlan:'Weekly Water Plan',
+        addRate: 'Add Market Rate', commodity: 'Commodity', price: 'Price (₹/quintal)', mandi:'Mandi', saveRate:'Save', rateHistory:'Rate History', search:'Search',
+        commonPests:'Common Pests (Quick ID)', pestNote:'Use as guidance only. Confirm with local extension officer.', quickTips:'Quick Tips',
+        govSchemes:'Government & Local Schemes (Summary)', schemeDisclaimer:'These are brief summaries to help you discover programs. Check official portals for eligibility and latest updates.',
+        thCrop:'Crop', thSow:'Sowing', thHarvest:'Harvest', thWater:'Water (per ac)', thActions:'Actions', thSeason:'Best Season', thSoil:'Soil', thDuration:'Duration (days)', thDate:'Date', thLiters:'Liters (per ac)', thNotes:'Notes'
+      },
+      hi: {
+        tagline: 'आपका स्थानीय कृषि सहायक',
+        subtitle: 'फसल योजना, सिंचाई ट्रैकिंग, मंडी भाव रिकॉर्ड और त्वरित सुझाव — ब्राउज़र में ऑफलाइन भी काम करता है।',
+        profile: 'किसान प्रोफ़ाइल', name: 'नाम', village: 'गाँव', soil: 'मिट्टी', acreage: 'रकबा (एकड़)', saveProfile: 'प्रोफ़ाइल सहेजें', storageNote:'आपके ब्राउज़र (localStorage) में सुरक्षित सहेजा जाएगा।',
+        tabPlanner: 'फसल योजना', tabIrrigation: 'सिंचाई', tabMarket: 'मंडी भाव', tabPests: 'कीट व सुझाव', tabSchemes: 'योजनाएँ',
+        planNew: 'नई फसल योजना', crop: 'फसल', sowingDate: 'बुवाई तिथि', season: 'सीज़न', notes: 'नोट्स', addPlan: 'जोड़ें', yourPlans: 'आपकी योजनाएँ', exportCSV: 'CSV निर्यात', plannerHint: 'कटाई तिथि व पानी की ज़रूरत नीचे दिए गाइड से अनुमानित हैं।',
+        cropGuide: 'फसल गाइड (संकेतात्मक)', guideDisclaimer: 'मानक मान; स्थानीय कृषि सलाह से मिलान करें।',
+        irrigationCalc: 'सिंचाई कैलकुलेटर', selectPlan: 'योजना चुनें', stage: 'विकास अवस्था', rainfall: 'वर्षा (पिछले 7 दिनों में mm)', calcWater: 'गणना करें', weeklyPlan:'साप्ताहिक जल योजना',
+        addRate: 'मंडी भाव जोड़ें', commodity: 'वस्तु', price: 'कीमत (₹/क्विंटल)', mandi:'मंडी', saveRate:'सहेजें', rateHistory:'इतिहास', search:'खोज',
+        commonPests:'सामान्य कीट (त्वरित पहचान)', pestNote:'केवल मार्गदर्शन हेतु। स्थानीय कृषि अधिकारी से पुष्टि करें।', quickTips:'त्वरित सुझाव',
+        govSchemes:'सरकारी व स्थानीय योजनाएँ (सार)', schemeDisclaimer:'केवल जानकारी हेतु; पात्रता व नवीनतम अपडेट के लिए आधिकारिक पोर्टल देखें।',
+        thCrop:'फसल', thSow:'बुवाई', thHarvest:'कटाई', thWater:'पानी (प्रति एकड़)', thActions:'क्रिया', thSeason:'उत्तम सीज़न', thSoil:'मिट्टी', thDuration:'अवधि (दिन)', thDate:'तिथि', thLiters:'लीटर (प्रति एकड़)', thNotes:'नोट्स'
+      }
+    };
+
+    let LANG = localStorage.getItem('ks_lang') || 'en';
+
+    function applyI18n(){
+      document.querySelectorAll('[data-i18n]').forEach(el=>{
+        const key = el.getAttribute('data-i18n');
+        el.textContent = STRINGS[LANG][key] || key;
+      });
+      document.documentElement.lang = LANG === 'hi' ? 'hi' : 'en';
+      localStorage.setItem('ks_lang', LANG);
+    }
+
+    document.getElementById('langEn').onclick = ()=>{LANG='en'; applyI18n();};
+    document.getElementById('langHi').onclick = ()=>{LANG='hi'; applyI18n();};
+
+    // === Data: Crop guide (very simplified, indicative only) ===
+    const CROP_GUIDE = [
+      {name:'Wheat', seasons:['rabi'], soils:['loam','alluvial','black'], duration:120, waterEarly:180
